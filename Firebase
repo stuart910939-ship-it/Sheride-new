@@ -1,0 +1,26 @@
+
+import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.0/firebase-app.js";
+
+import { getAuth } from "https://www.gstatic.com/firebasejs/13.5.0/firebase-auth.js";
+
+import { getFirestore } from "https://www.gstatic.com/firebasejs/13.5.0/firebase-firestore.js";
+
+import { getAnalytics } from "https://www.gstatic.com/firebasejs/13.5.0/firebase-analytics.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyDMkuTH4LaLz25ixfyyxOzr6OHk0c0qunQ",
+  authDomain: "sheride-e33e9.firebaseapp.com",
+  projectId: "sheride-e33e9",
+  storageBucket: "sheride-e33e9.firebasestorage.app",
+  messagingSenderId: "647753762393",
+  appId: "1:647753762393:web:67f1551867a4a4775a1348",
+  measurementId: "G-GE362X11ZB"
+};
+
+const app = initializeApp(firebaseConfig);
+
+export const auth = getAuth(app);
+
+export const db = getFirestore(app);
+
+export const analytics = getAnalytics(app);
