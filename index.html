@@ -1,0 +1,440 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#ed0083">
+<title>SheRide - Safe Ride Better Tomorrow</title>
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{
+ font-family:Arial,sans-serif;
+ background:#fff5fa;color:#29202a;
+ min-height:100vh;
+}
+header{
+ background:linear-gradient(135deg,#ed0083,#ff65ad);
+ color:white;text-align:center;padding:27px 15px;
+ border-radius:0 0 28px 28px;
+}
+.logo{font-size:42px}
+header h1{font-size:30px;margin:8px}
+header p{font-size:14px}
+.container{max-width:480px;margin:auto;padding:20px}
+.card{
+ background:white;padding:20px;margin:15px 0;
+ border-radius:18px;
+ box-shadow:0 4px 15px #e7b6cf55;
+}
+h2{font-size:21px;margin-bottom:12px;color:#d60073}
+h3{margin-bottom:8px}
+p{line-height:1.5}
+.choice{
+ display:flex;align-items:center;gap:15px;
+ border:1px solid #f3c5dc;
+ padding:17px;border-radius:15px;
+ margin:12px 0;cursor:pointer;
+}
+.choice:active{background:#fff0f7}
+.choice .emoji{font-size:35px}
+.choice p{font-size:13px;color:#777}
+button{
+ width:100%;border:0;border-radius:12px;
+ padding:14px;margin-top:12px;
+ font-size:16px;font-weight:bold;cursor:pointer;
+ background:#ed0083;color:white;
+}
+button.secondary{
+ background:white;color:#d60073;
+ border:1px solid #ed0083;
+}
+input,select{
+ width:100%;padding:13px;margin:8px 0 14px;
+ border:1px solid #e8c5d7;border-radius:10px;
+ font-size:15px;background:white;
+}
+label{font-size:14px;font-weight:bold}
+.small{font-size:12px;color:#777}
+.hidden{display:none}
+.status{
+ padding:12px;background:#fff0f7;
+ border-radius:10px;margin-top:12px;
+ font-size:14px;
+}
+footer{text-align:center;padding:20px;color:#888;font-size:12px}
+</style>
+</head>
+
+<body>
+
+<header>
+ <div class="logo">👩🏻‍🦰🚘</div>
+ <h1>SheRide</h1>
+ <p>Safe Ride... Better Tomorrow...</p>
+</header>
+
+<main class="container">
+
+<section id="home">
+ <div class="card">
+  <h2>Welcome to SheRide</h2>
+  <p>Your safety, our priority. Choose how you want to continue.</p>
+
+  <div class="choice" onclick="selectRole('passenger')">
+   <div class="emoji">👩🏻‍🦰</div>
+   <div>
+    <h3>Passenger</h3>
+    <p>Book a Ride</p>
+   </div>
+  </div>
+
+  <div class="choice" onclick="selectRole('driver')">
+   <div class="emoji">🚘</div>
+   <div>
+    <h3>Driver</h3>
+    <p>Start Earning</p>
+   </div>
+  </div>
+
+  <button onclick="selectRole('passenger','login')">Login</button>
+  <button class="secondary" onclick="selectRole('passenger','register')">Register</button>
+  <button class="secondary" onclick="guestMode()">Continue as Guest</button>
+ </div>
+</section>
+
+<section id="registration" class="hidden">
+ <div class="card">
+  <h2 id="formTitle">Registration</h2>
+  <p id="roleText"></p>
+
+  <form id="registerForm">
+
+   <label>Full Name</label>
+   <input id="name" type="text" placeholder="Enter your full name">
+
+   <label>Mobile Number</label>
+   <input id="phone" type="tel" placeholder="10 digit mobile number"
+    maxlength="10" required>
+
+   <div id="driverFields" class="hidden">
+
+    <label>Driving Licence Number</label>
+    <input id="licence" type="text" placeholder="Enter licence number">
+
+    <label>Vehicle Type</label>
+    <select id="vehicle">
+     <option value="">Select vehicle</option>
+     <option value="Scooty">Scooty</option>
+     <option value="Bike">Bike</option>
+     <option value="Car">Car</option>
+    </select>
+
+    <label>Vehicle Number</label>
+    <input id="vehicleNumber" type="text"
+     placeholder="Enter vehicle registration number">
+
+    <label class="small">
+     <input id="eligibility" type="checkbox"
+      style="width:auto;margin-right:6px">
+     I confirm that I meet the legal driving and platform eligibility requirements.
+    </label>
+   </div>
+
+   <button type="button" onclick="sendOTP()">Send OTP</button>
+
+   <div id="otpSection" class="hidden">
+    <label>Enter OTP</label>
+    <input id="otp" type="number" placeholder="Enter 6 digit OTP"
+     maxlength="6">
+    <button type="button" onclick="verifyOTP()">Verify OTP & Continue</button>
+   </div>
+
+   <button type="button" class="secondary" onclick="goHome()">
+    Back
+   </button>
+  </form>
+
+  <div id="message" class="status hidden"></div>
+  <div id="recaptcha-container"></div>
+ </div>
+</section>
+
+<section id="dashboard" class="hidden">
+ <div class="card">
+  <h2>Welcome to SheRide!</h2>
+  <h3 id="welcomeName"></h3>
+  <p id="dashboardText"></p>
+  <div id="driverStatus" class="status hidden">
+   Your driver registration is pending verification.
+  </div>
+  <button class="secondary" onclick="logoutUser()">Logout</button>
+ </div>
+</section>
+
+<section id="guest" class="hidden">
+ <div class="card">
+  <h2>Guest Mode</h2>
+  <p>Welcome to SheRide. Registration is required to use booking and driver services.</p>
+  <button onclick="goHome()">Back to Home</button>
+ </div>
+</section>
+
+</main>
+
+<footer>
+ © 2026 SheRide. All Rights Reserved.
+</footer>
+
+<script type="module">
+
+import { initializeApp }
+from "https://www.gstatic.com/firebasejs/13.5.0/firebase-app.js";
+
+import {
+ getAuth,
+ RecaptchaVerifier,
+ signInWithPhoneNumber,
+ signOut
+} from "https://www.gstatic.com/firebasejs/13.5.0/firebase-auth.js";
+
+import {
+ getFirestore,
+ doc,
+ setDoc,
+ getDoc,
+ serverTimestamp
+} from "https://www.gstatic.com/firebasejs/13.5.0/firebase-firestore.js";
+
+// FIREBASE CONFIGURATION
+
+const firebaseConfig = {
+ apiKey: "AIzaSyDMkuTH4LaLz25ixfyyxOzr6OHk0c0qunQ",
+ authDomain: "sheride-e33e9.firebaseapp.com",
+ projectId: "sheride-e33e9",
+ storageBucket: "sheride-e33e9.firebasestorage.app",
+ messagingSenderId: "647753762393",
+ appId: "1:647753762393:web:67f1551867a4a4775a1348",
+ measurementId: "G-GE362X11ZB"
+};
+
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db = getFirestore(app);
+
+window.sherideFirebase = {app,auth,db};
+
+let selectedRole = "passenger";
+let currentMode = "register";
+let confirmationResult = null;
+let recaptchaVerifier = null;
+
+// SELECT ROLE
+
+window.selectRole = function(role,mode="register"){
+ selectedRole = role;
+ currentMode = mode;
+
+ document.getElementById("home").classList.add("hidden");
+ document.getElementById("guest").classList.add("hidden");
+ document.getElementById("dashboard").classList.add("hidden");
+ document.getElementById("registration").classList.remove("hidden");
+
+ document.getElementById("formTitle").textContent =
+ mode === "login" ? "Login with OTP" : role.toUpperCase()+" Registration";
+
+ document.getElementById("roleText").textContent =
+ role === "driver" ? "Driver Registration" : "Passenger Registration";
+
+ document.getElementById("driverFields").classList.toggle("hidden",role!=="driver");
+ document.getElementById("otpSection").classList.add("hidden");
+ document.getElementById("message").classList.add("hidden");
+
+ document.getElementById("name").required = mode !== "login";
+
+};
+
+// MESSAGE
+
+function showMessage(msg){
+ const box=document.getElementById("message");
+ box.textContent=msg;
+ box.classList.remove("hidden");
+}
+
+// SEND OTP
+
+window.sendOTP = async function(){
+
+ const phone=document.getElementById("phone").value.trim();
+ const name=document.getElementById("name").value.trim();
+
+ if(!/^[6-9]\d{9}$/.test(phone)){
+  showMessage("Please enter a valid 10 digit Indian mobile number.");
+  return;
+ }
+
+ if(currentMode==="register" && !name){
+  showMessage("Please enter your full name.");
+  return;
+ }
+
+ if(selectedRole==="driver" && currentMode==="register"){
+  if(!document.getElementById("licence").value.trim() ||
+     !document.getElementById("vehicle").value ||
+     !document.getElementById("vehicleNumber").value.trim() ||
+     !document.getElementById("eligibility").checked){
+   showMessage("Please complete all driver details and eligibility confirmation.");
+   return;
+  }
+ }
+
+ try{
+  showMessage("Sending OTP...");
+
+  if(recaptchaVerifier){
+   recaptchaVerifier.clear();
+   recaptchaVerifier=null;
+  }
+
+  recaptchaVerifier = new RecaptchaVerifier(
+   auth,
+   "recaptcha-container",
+   {size:"invisible"}
+  );
+
+  await recaptchaVerifier.render();
+
+  confirmationResult = await signInWithPhoneNumber(
+   auth,
+   "+91"+phone,
+   recaptchaVerifier
+  );
+
+  document.getElementById("otpSection").classList.remove("hidden");
+  showMessage("OTP sent successfully. Please check your phone.");
+
+ }catch(error){
+  console.error(error);
+  showMessage("OTP Error: "+error.message);
+
+  if(recaptchaVerifier){
+   recaptchaVerifier.clear();
+   recaptchaVerifier=null;
+  }
+ }
+};
+
+// VERIFY OTP
+
+window.verifyOTP = async function(){
+
+ const otp=document.getElementById("otp").value.trim();
+
+ if(!confirmationResult || !/^\d{6}$/.test(otp)){
+  showMessage("Please enter the valid 6 digit OTP.");
+  return;
+ }
+
+ try{
+  showMessage("Verifying OTP...");
+
+  const result=await confirmationResult.confirm(otp);
+  const user=result.user;
+
+  const userRef=doc(db,"users",user.uid);
+  const oldUser=await getDoc(userRef);
+
+  if(currentMode==="login" && !oldUser.exists()){
+   showMessage("Account not found. Please register first.");
+   await signOut(auth);
+   return;
+  }
+
+  if(currentMode==="register" && oldUser.exists()){
+   showMessage("Account already registered. Please use Login.");
+   return;
+  }
+
+  if(currentMode==="register"){
+
+   const userData={
+    uid:user.uid,
+    name:document.getElementById("name").value.trim(),
+    phone:user.phoneNumber,
+    role:selectedRole,
+    createdAt:serverTimestamp()
+   };
+
+   if(selectedRole==="driver"){
+    userData.licence=document.getElementById("licence").value.trim();
+    userData.vehicle=document.getElementById("vehicle").value;
+    userData.vehicleNumber=document.getElementById("vehicleNumber").value.trim();
+    userData.driverStatus="pending";
+   }
+
+   await setDoc(userRef,userData);
+
+  }
+
+  const savedUser=(await getDoc(userRef)).data();
+  showDashboard(savedUser);
+
+ }catch(error){
+  console.error(error);
+  showMessage("Verification failed: "+error.message);
+ }
+};
+
+// DASHBOARD
+
+function showDashboard(user){
+
+ document.getElementById("registration").classList.add("hidden");
+ document.getElementById("dashboard").classList.remove("hidden");
+
+ document.getElementById("welcomeName").textContent =
+ "Hello, "+(user.name || "User");
+
+ document.getElementById("dashboardText").textContent =
+ user.role==="driver"
+ ? "Your SheRide Driver account is ready."
+ : "Your SheRide Passenger account is ready.";
+
+ document.getElementById("driverStatus").classList.toggle(
+  "hidden",user.role!=="driver"
+ );
+}
+
+// GUEST
+
+window.guestMode=function(){
+ document.getElementById("home").classList.add("hidden");
+ document.getElementById("guest").classList.remove("hidden");
+};
+
+// HOME
+
+window.goHome=function(){
+ document.getElementById("registration").classList.add("hidden");
+ document.getElementById("dashboard").classList.add("hidden");
+ document.getElementById("guest").classList.add("hidden");
+ document.getElementById("home").classList.remove("hidden");
+};
+
+// LOGOUT
+
+window.logoutUser=async function(){
+ try{
+  await signOut(auth);
+  goHome();
+ }catch(error){
+  alert(error.message);
+ }
+};
+
+</script>
+
+</body>
+</html>
